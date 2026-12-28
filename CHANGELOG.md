@@ -1,5 +1,11 @@
 # Flow/Grit change history
 
+## 2026-12-28 · Xbox-style controller · Flow trail 10 · Carve 11 · Chase 01
+
+- Press A to start and Y to return to the top. Steer and shift weight with the left stick, hold its click to compress and push the right stick forward to pedal or sprint.
+- Use LT for the front brake and RT for the rear. The on-screen hints show both pressures. Find the bindings under **Tuning → Controls → Xbox controller**.
+- A [simulated controller ride](docs/PLAYTEST_25.md) finished in 30.47 seconds in Chrome. The existing keyboard replays matched the previous build. Hardware feel and controller detection on other browsers still need a rider check.
+
 ## 2026-12-28 · Full branches · Flow trail 10 · Carve 11 · Chase 01
 
 - Keep the entire branch mesh, folded needle clusters and individual shoots through each tree's visible range. Skip shoots hidden behind solid trunks and avoid submitting the same cells to both halves of the lens when only one can see them.

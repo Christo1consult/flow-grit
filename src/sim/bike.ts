@@ -6,10 +6,19 @@ import type { Ground, Contact } from './ground'
 import { compress, FORK_SAG, REAR_SAG } from './suspension'
 
 const G = 9.81
+// Experimental shift relative to the static load on each axle.
+const WEIGHT_SHIFT = 0.2
 export const HALF_BASE = 0.62
 const { clamp, degToRad } = MathUtils
 export const forward = (yaw: number) => new Vector3(Math.sin(yaw), 0, -Math.cos(yaw))
 const approach = (a: number, b: number, amount: number) => a + clamp(b - a, -amount, amount)
+
+function brakePressure(input: Input) {
+  const front = input.brake ? 1 : clamp(input.frontPressure ?? 0, 0, 1)
+  const rear = input.brake || input.rearBrake ? 1 : clamp(input.rearPressure ?? 0, 0, 1)
+  return { front, rear, peak: Math.max(front, rear) }
+}
+type Brakes = ReturnType<typeof brakePressure>
 
 // The contact patch shears more easily in loose dirt and gains less grip
 // per unit of extra load as the tire compresses. Keep the old curve at zero.
@@ -57,6 +66,7 @@ export class Bike {
   private wheelbase = 2 * HALF_BASE
   speed = 0
   tuck = 0
+  weight = 0
   braking = 0
   charge = 0
   popCharge = 0
@@ -177,11 +187,14 @@ export class Bike {
     return demand
   }
 
-  private corner(settings: Settings, load: number, input: Input, demand: number) {
+  private corner(settings: Settings, load: number, brakes: Brakes, demand: number) {
     // At low speed let the wheel set the turning radius without racing-speed lag.
     const response = settings.tireResponse * (settings.wheelSteering ? MathUtils.smoothstep(this.speed, 2, 7) : 1)
-    // Spring load shifts between tires before settling after braking or an impact.
-    const balance = settings.suspension ? clamp((this.fork.travel / FORK_SAG - this.shock.travel / REAR_SAG) * 0.3, -0.34, 0.34) : 0
+    // The springs transmit the rider's weight shift. Only apply it directly
+    // to tire loads on the older rigid presets.
+    const balance = settings.suspension
+      ? clamp((this.fork.travel / FORK_SAG - this.shock.travel / REAR_SAG) * 0.3, -0.34, 0.34)
+      : this.weight * WEIGHT_SHIFT
     const frontLoad = settings.suspension && !this.front.touching ? 0 : load * (1 + balance)
     const rearLoad = settings.suspension && !this.rear.touching ? 0 : load * (1 - balance)
     const catching = this.steerAngle * this.slipAngle < 0
@@ -189,7 +202,7 @@ export class Bike {
     const drift = settings.rearDrift
     const frontGrip = dirtGrip(frontLoad, settings.frontGrip, this.front.firmness, drift)
     const rearGrip = dirtGrip(rearLoad, settings.rearGrip, this.rear.firmness, drift)
-    const rearBrake = input.brake || input.rearBrake ? settings.brake : 0
+    const rearBrake = brakes.rear * settings.brake
     // A locked wheel digs through the topsoil. Let it spin back up gradually
     // on release. Lateral sliding at the patch also reduces available bite.
     const locking = rearGrip > 0 ? MathUtils.smoothstep(rearBrake / rearGrip, 0.75, 1.1) : 0
@@ -198,7 +211,7 @@ export class Bike {
     const slide = MathUtils.smoothstep(sideways, 0.35, 3.5)
     const skid = Math.max(slide, this.rearLock)
     const bite = 1 - drift * skid * (0.16 - 0.06 * this.rear.firmness)
-    const front = tire(frontGrip, input.brake ? settings.brake : 0, demand, this.frontForce, frontLag, this.frontSlip)
+    const front = tire(frontGrip, brakes.front * settings.brake, demand, this.frontForce, frontLag, this.frontSlip)
     const rear = tire(rearGrip * bite, rearBrake, demand, this.rearForce, response, this.rearSlip)
     this.frontUsed = front.used
     this.rearUsed = rear.used
@@ -240,7 +253,7 @@ export class Bike {
     return settings.suspension ? Math.min(speed, this.velocity.y + 24 * DT) : speed
   }
 
-  private ride(input: Input, settings: Settings, demand: number, pedaling: boolean) {
+  private ride(input: Input, settings: Settings, demand: number, brakes: Brakes, effort: number) {
     const normal = this.front.normal.clone().add(this.rear.normal).normalize()
     let soil = (this.front.firmness + this.rear.firmness) * .5
     if (settings.suspension && this.front.touching !== this.rear.touching) {
@@ -274,9 +287,9 @@ export class Bike {
     const reaction = (support + 0.4 * lastForce) * moving * normal.dot(right)
     const load = G * normal.y + (settings.wheelSteering ? clamp(reaction, -0.35 * G, G) : 0)
     this.load = load / G
-    const braking = input.brake || input.rearBrake
+    const braking = brakes.peak > 0
     const frameYaw = this.yaw + this.slipAngle
-    const { lateral, brake } = this.corner(settings, load, input, demand)
+    const { lateral, brake } = this.corner(settings, load, brakes, demand)
     // Wheel steering already falls with speed squared near a standstill.
     const steer = (settings.wheelSteering ? lateral : lateral * moving) + support * moving
     this.yaw += steer * DT / Math.max(this.speed, settings.wheelSteering ? 0.01 : 1)
@@ -285,10 +298,10 @@ export class Bike {
     const boost = settings.pedalBoost * (1 - MathUtils.smoothstep(this.speed, 5, 10.5))
     const highGear = MathUtils.smoothstep(this.speed, 7, 10.5)
     const launch = boost + 3.6 * clamp(1 - this.speed / 9, 0, 1)
-    const drive = pedaling ? launch + highGear * 2 / Math.max(7, this.speed) : 0
-    this.transfer = clamp((brake - drive) * 0.067, -0.2, 0.45)
+    const drive = effort * (launch + highGear * 2 / Math.max(7, this.speed))
+    this.transfer = clamp((brake - drive) * 0.067, -0.2, 0.45) + this.weight * WEIGHT_SHIFT
     // At speed a rider turning the cranks cannot tuck quite as tightly.
-    const posture = pedaling ? 1 - 0.16 * highGear : 1
+    const posture = effort ? 1 - 0.16 * highGear : 1
     const drag = settings.drag * (1 - (1 - settings.tuckDrag) * this.tuck * posture)
     // A sliding rear can follow a planted front with less speed loss.
     // Braking or exceeding front grip restores full scrub.
@@ -343,9 +356,11 @@ export class Bike {
   // Returns false on loss of the rideable mesh. The race owns recovery.
   step(input: Input, settings: Settings, popDistance?: number) {
     this.pumpGain = 0
-    const braking = input.brake || input.rearBrake
-    this.tuck = MathUtils.damp(this.tuck, input.pedal && !braking ? 1 : 0, 7, DT)
-    this.braking = MathUtils.damp(this.braking, braking ? 1 : 0, 10, DT)
+    const brakes = brakePressure(input)
+    const effort = input.pedal && !brakes.peak ? clamp(input.effort ?? 1, 0, 1.25) : 0
+    this.weight = approach(this.weight, clamp(input.weight ?? 0, -1, 1), DT / 0.16)
+    this.tuck = MathUtils.damp(this.tuck, Math.min(1, effort), 7, DT)
+    this.braking = MathUtils.damp(this.braking, brakes.peak, 10, DT)
     this.impact = MathUtils.damp(this.impact, 0, 9, DT)
     const demand = this.steer(input, settings)
     // Capture the grounded stroke before compression starts to unwind.
@@ -357,11 +372,11 @@ export class Bike {
       if (!input.load) this.charge = Math.max(0, this.charge - DT / 0.18)
     } else if (!input.load && !input.release) this.cancelLoad()
     // Keep pedals level for a pump, a deep carve or a landing.
-    const pedaling = input.pedal && !braking && !input.load && this.grounded &&
+    const pedaling = effort > 0 && !input.load && this.grounded &&
       this.rear.touching && Math.abs(this.lean) < degToRad(30)
     const stable = settings.groundContact && settings.suspension
     if (!stable) this.extending = false
-    if (this.grounded) this.ride(input, settings, demand, pedaling)
+    if (this.grounded) this.ride(input, settings, demand, brakes, pedaling ? effort : 0)
     else if (settings.hopOnRelease && input.release) this.charge = 0
 
     if (!this.grounded || this.extending) this.velocity.y -= G * DT
@@ -371,7 +386,7 @@ export class Bike {
     this.rearRotation += spin * (1 - this.rearLock)
     this.cadence = MathUtils.damp(this.cadence, pedaling ? 1 : 0, 16, DT)
     if (pedaling) {
-      this.crank += Math.min(spin * 0.38, DT * 10)
+      this.crank += Math.min(spin * 0.38, DT * 10) * effort
     } else {
       const level = Math.round(this.crank / Math.PI) * Math.PI
       this.crank = approach(this.crank, level, DT * 6)

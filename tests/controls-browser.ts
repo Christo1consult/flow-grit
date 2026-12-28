@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright-core'
 import { createServer } from 'vite'
 import { playtestLog } from '../dev/playtest'
+import { transitions } from './ride'
 
 const errors: string[] = []
 function observe(page: Page) {
@@ -151,6 +152,78 @@ async function desktop(browser: Browser, url: string) {
   console.log('Trackpad, click, shared load, A+D, rear brake, restart and keys-only passed')
 }
 
+// Emulate a standard pad at the browser boundary. All ride input still goes
+// through the real poll, edge detection, fixed steps, telemetry and HUD.
+async function gamepad(browser: Browser, url: string) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  observe(page)
+  const wait = (selector: string) => page.locator(selector).waitFor({ state: 'visible' })
+  type State = { x?: number, y?: number, push?: number, buttons?: Record<number, number>, ride?: boolean }
+  const set = (state: State | null) => page.evaluate(({ state, turns }) => {
+    let tick = 0
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value() {
+      if (!state) return []
+      const { x = 0, y = 0, push = 0, buttons = {} } = state
+      const axes = [x, y, 0, -push]
+      if (state.ride) {
+        tick++
+        buttons[0] = Number(tick === 1)
+        const turn = turns.find(([first, end]) => first <= tick && tick < end)
+        axes[0] = turn ? (turn[2] === 'KeyD' ? 1 : -1) : 0
+      }
+      return [null, { connected: true, index: 1, mapping: 'standard', axes,
+        buttons: Array.from({ length: 17 }, (_, i) => {
+          const value = buttons[i] ?? 0
+          return { value, pressed: value >= 0.5, touched: value > 0 }
+        }) }]
+    } })
+  }, { state, turns: transitions('center') })
+
+  await page.goto(url)
+  await wait('#start')
+  await set({ x: 1, push: 1, buttons: { 10: 1 } })
+  await wait('#start-pad')
+  assert.equal(await page.locator('#kmh').innerText(), '0')
+  await still(page, 'gamepad-ready')
+  await set({ push: 1, buttons: { 0: 1 } })
+  await wait('#pad-pedal.on')
+  assert.equal(await page.locator('#pad-effort').innerText(), 'Sprint')
+  await set({ x: 0.4, y: -0.7, push: 1, buttons: { 6: 0.28, 7: 0.76, 10: 1 } })
+  await wait('#pad-pump.on')
+  await wait('#load')
+  assert.equal(await page.locator('#pad-pedal.on').count(), 0)
+  assert.equal(await page.locator('#pad-steer.on, #pad-weight.on').count(), 2)
+  assert.deepEqual(await page.locator('#pad-front.on, #pad-rear.on').evaluateAll(keys =>
+    keys.map(k => getComputedStyle(k).getPropertyValue('--pressure'))), ['25%', '75%'])
+  await still(page, 'gamepad-braking')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await wait('#notice')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await wait('#notice:text("Center sticks")')
+  assert.equal(await page.locator('#gamepad .on').count(), 0)
+  await set({})
+  await page.locator('#notice').waitFor({ state: 'hidden' })
+  await set({ buttons: { 10: 1 } })
+  await wait('#load')
+  await set(null)
+  await wait('#keys')
+  assert.equal(await page.locator('#load').isVisible(), false)
+  await set({ buttons: { 3: 1 } })
+  await wait('#start-pad')
+  assert.equal(await page.locator('#time').innerText(), '00:00.00')
+  // Match W at normal effort, holding the stick forward from the A press.
+  await set({ ride: true, push: 0.85 })
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 60000 })
+  assert.equal(await page.locator('#result kbd').innerText(), 'Y')
+  assert.equal(await page.locator('#inputStatus').textContent(), 'Ride controls logged locally')
+  assert.equal(await page.locator('#meters').innerText(), '480')
+  console.log('Simulated gamepad center finish', await page.locator('#finalTime').innerText())
+  await set({ buttons: { 3: 1 } })
+  await wait('#start-pad')
+  assert.equal(await page.locator('#kmh').innerText(), '0')
+  await page.close()
+}
+
 const log = mkdtempSync(join(tmpdir(), 'flow-grit-controls-'))
 const server = await createServer({
   configFile: false, plugins: [playtestLog(log)], logLevel: 'error',
@@ -163,6 +236,7 @@ try {
     console.log(browser.version())
     const url = server.resolvedUrls!.local[0]
     await desktop(browser, url)
+    await gamepad(browser, url)
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

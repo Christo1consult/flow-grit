@@ -43,7 +43,7 @@ export class Run {
     }
     if (this.race.phase === 'ready') {
       // Shift is also a browser modifier. It cannot start a ride on its own.
-      if (!input.steer && !input.pedal && !input.load && !input.brake) return
+      if (!input.start && !input.steer && !input.pedal && !input.load && !input.brake) return
       this.race.phase = 'rolling'
     }
     const finished = this.race.phase === 'finished'

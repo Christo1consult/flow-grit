@@ -20,6 +20,8 @@ if (!ride.length) {
 }
 
 const held = new Map<RideKey, number>()
+const percent = (value: number) => Number((Math.abs(value) * 100).toPrecision(3)) + '%'
+
 function describe(row: InputRow) {
   if (row.event === 'down') {
     held.set(row.code, row.tick)
@@ -38,10 +40,12 @@ function describe(row: InputRow) {
   let steer = held.has('KeyA') && held.has('KeyD') ? 'center (A+D)' : 'center'
   if (i.steer) {
     steer = i.steer < 0 ? 'left' : 'right'
-    const percent = Math.abs(i.steer) * 100
-    if (percent < 100) steer += ' ' + Number(percent.toPrecision(3)) + '%'
+    if (Math.abs(i.steer) < 1) steer += ' ' + percent(i.steer)
   }
-  return ['→ ' + steer, i.pedal && 'pedal', i.brake && 'brake', i.rearBrake && 'rear brake',
+  const weight = i.weight && (i.weight > 0 ? 'weight forward ' : 'weight back ') + percent(i.weight)
+  const drive = i.effort === undefined ? 'pedal' : (i.effort > 1 ? 'sprint ' : 'pedal ') + percent(i.effort)
+  return ['→ ' + steer, i.start && 'start', weight, i.pedal && drive, i.brake && 'brake', i.rearBrake && 'rear brake',
+    i.frontPressure && 'front brake ' + percent(i.frontPressure), i.rearPressure && 'rear brake ' + percent(i.rearPressure),
     i.load && 'load', i.release && 'release', i.reset && 'reset'].filter(Boolean).join(' · ')
 }
 

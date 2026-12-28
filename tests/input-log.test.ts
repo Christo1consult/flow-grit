@@ -51,7 +51,7 @@ test('only game key transitions carry codes, and only samples carry controls', (
   ]) assert.equal(validInputBatch([invalid]), false)
 })
 
-test('sampled steering is normalized and every other control is a required boolean', () => {
+test('sampled steering is normalized and the original buttons are required booleans', () => {
   for (const steer of [-1, -1 / 3, 0, 0.5, 1]) assert.ok(validInputBatch([{ ...sample, input: { ...neutral, steer } }]))
   for (const steer of [-1.00001, 1.00001, Infinity, NaN, null, false, '0']) {
     assert.equal(validInputBatch([{ ...sample, input: { ...neutral, steer } }]), false)
@@ -68,6 +68,22 @@ test('sampled steering is normalized and every other control is a required boole
   assert.equal(validInputBatch([{ ...sample, pointerType: 'mouse' }]), false)
 })
 
+test('optional controller fields accept only normalized values and no device metadata', () => {
+  const valid = (fields: object) => validInputBatch([{ ...sample, input: { ...neutral, ...fields } }])
+  assert.ok(valid({ start: true, weight: -1, effort: 1.25, pedal: true }))
+  assert.ok(valid({ start: false, weight: 1, frontPressure: 1, rearPressure: 0 }))
+  assert.equal(valid({ start: 1 }), false)
+  assert.equal(valid({ weight: 0, id: 'controller' }), false)
+  for (const [key, min, max] of [
+    ['weight', -1, 1], ['effort', 0, 1.25], ['frontPressure', 0, 1], ['rearPressure', 0, 1],
+  ] as const) {
+    for (const value of [min, 1 / 3, max]) assert.ok(valid({ [key]: value }))
+    for (const value of [min - 0.001, max + 0.001, NaN, Infinity, null, '1', true]) {
+      assert.equal(valid({ [key]: value }), false)
+    }
+  }
+})
+
 test('the input report shows partial turns while preserving keyboard and overlap labels', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'flow-grit-inputs-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
@@ -75,12 +91,17 @@ test('the input report shows partial turns while preserving keyboard and overlap
   const rows = [
     { ...sample, input: { ...neutral, steer: -0.375, pedal: true } },
     { ...sample, input: { ...neutral, steer: 0.5, load: true } },
+    { ...sample, input: { ...neutral, start: true, weight: 0.5, pedal: true, effort: 1.25 } },
+    { ...sample, input: { ...neutral, weight: -1, frontPressure: 0.4, rearPressure: 0.25 } },
     press, sample, { ...press, code: 'KeyA' }, { ...sample, input: neutral },
   ].map((row, seq) => JSON.stringify({ ...row, seq }))
   writeFileSync(join(cwd, '.playtest', 'inputs.jsonl'), rows.join('\n'))
   const report = execFileSync(process.execPath, ['--import', import.meta.resolve('tsx'), resolve('dev/inputs.ts')],
     { cwd, encoding: 'utf8' })
-  for (const label of ['→ left 37.5% · pedal', '→ right 50% · load', '↓ KeyD', '→ right · rear brake', '→ center (A+D)']) {
+  for (const label of [
+    '→ left 37.5% · pedal', '→ right 50% · load', '↓ KeyD', '→ right · rear brake', '→ center (A+D)',
+    '→ center · start · weight forward 50% · sprint 125%', '→ center · weight back 100% · front brake 40% · rear brake 25%',
+  ]) {
     assert.ok(report.includes(label), label)
   }
 })

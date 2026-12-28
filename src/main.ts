@@ -2,6 +2,7 @@ import { panel } from './debug/panel'
 import { playtest, restoreTuning } from './debug/feedback'
 import { DEFAULTS, type Settings } from './debug/preset'
 import { restoreControls } from './input/control-settings'
+import { GamepadControls } from './input/gamepad'
 import { Keyboard, neutral } from './input/keyboard'
 import { combine, DesktopControls } from './input/pointer'
 import { Clock } from './sim/clock'
@@ -40,8 +41,9 @@ async function main() {
   let runStartLost = 0
   const controls = restoreControls()
   const active = () => !background && !manualPause
+  const gamepad = new GamepadControls(() => run.bike.cancelLoad())
   const cancel = () => {
-    if (!manualPause && !keys.loading) run.bike.cancelLoad()
+    if (!manualPause && !keys.loading && !gamepad.loading) run.bike.cancelLoad()
   }
   const lab = controlPanel(controls, () => pointer.clear())
   canvas.addEventListener('pointerdown', () => {
@@ -55,6 +57,7 @@ async function main() {
 
   function clearInput() {
     keys.clear()
+    gamepad.clear()
     pointer.clear()
     lab.clear()
     // Preserve the frozen pose. Discard a held pump on resume so a stale
@@ -99,8 +102,12 @@ async function main() {
     }
     const alpha = clock.advance(dt, now => {
       const keyboard = keys.sample()
-      input = pointer.engaged ? combine(keyboard, keys.steering, pointer.sample()) : keyboard
-      if (input.reset) pointer.clear()
+      const desktop = pointer.engaged ? combine(keyboard, keys.steering, pointer.sample()) : keyboard
+      input = gamepad.sample(desktop, keys.steering, run.race.phase)
+      if (input.reset) {
+        keys.clear()
+        pointer.clear()
+      }
       const before = run.bike
       const previousMeters = run.s
       const phase = run.race.phase
@@ -124,7 +131,7 @@ async function main() {
     recovery = Math.max(0, recovery - dt)
     const tilt = draw(interpolate(previous, current, alpha), run.bike, dt, snap)
     snap = false
-    updateHud(run, input, paused, recovery > 0, manualPause)
+    updateHud(run, input, paused, recovery > 0, manualPause, gamepad)
     lab.update(input, frameTime, pointer)
     debug(run, fps, clock.lost - runStartLost, tilt)
     requestAnimationFrame(frame)

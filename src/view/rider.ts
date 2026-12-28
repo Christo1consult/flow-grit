@@ -32,7 +32,7 @@ export function pose(bike: Bike) {
   const cross = (wheel: Bike['front']) => wheel.touching ? wheel.normal.x * rightX + wheel.normal.z * rightZ : 0
   const camber = (cross(front) + cross(rear)) / (onDirt ? 2 : 1)
   return { position: position.clone(), yaw, slipAngle, steerAngle: bike.steerAngle, lean, bankG, camber, pitch, rotation,
-    rearRotation, charge, tuck, braking, impact, speed, crank: bike.crank, cadence: bike.cadence,
+    rearRotation, charge, tuck, braking, weight: bike.weight, impact, speed, crank: bike.crank, cadence: bike.cadence,
     front: front.compression, rear: rear.compression,
     contacts,
     span, axlePitch: onDirt ? Math.atan2(front.point.y - rear.point.y, span) : pitch }

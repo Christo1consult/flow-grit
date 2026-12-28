@@ -10,6 +10,7 @@ export type InputRow = Change & ReturnType<typeof reading> & {
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 const degrees = (radians: number) => round(radians * 180 / Math.PI)
+const analog = ['weight', 'effort', 'frontPressure', 'rearPressure'] as const
 
 function reading(run: Run, s = run.s, bike = run.bike) {
   return {
@@ -40,7 +41,7 @@ export function inputTrace(run: Run, send: (rows: InputRow[]) => void) {
     else timer ??= setTimeout(flush, 250)
   }
 
-  // Gate keys arrive before start(). A pointer-only ride begins at its
+  // Gate keys arrive before start(). A ride without keys begins at its
   // first applied sample, without a synthetic key event.
   function edge(event: Edge['event'], code: RideKey, time: number) {
     if (!rideId) {
@@ -87,13 +88,16 @@ export function inputTrace(run: Run, send: (rows: InputRow[]) => void) {
       append({ event: 'recovery' }, performance.now(), reading(run, previousMeters, previousBike))
       lastInput = undefined
     }
-    // Pointer steering and buttons can change without any keyboard edge.
+    // Pointer and gamepad inputs can change without any keyboard edge.
     // Snapshot only the controls the simulation used, at full precision.
-    const { steer, pedal, brake, rearBrake, load, release, reset } = input
-    if (lastInput && lastInput.steer === steer && lastInput.pedal === pedal &&
-        lastInput.brake === brake && lastInput.rearBrake === rearBrake &&
-        lastInput.load === load && lastInput.release === release && lastInput.reset === reset) return
+    const { steer, pedal, brake, rearBrake, load, release, reset, start } = input
+    const prev = lastInput
+    if (prev && prev.steer === steer && prev.pedal === pedal && prev.brake === brake &&
+        prev.rearBrake === rearBrake && prev.load === load && prev.release === release &&
+        prev.reset === reset && prev.start === start && analog.every(key => prev[key] === input[key])) return
     lastInput = { steer, pedal, brake, rearBrake, load, release, reset }
+    if (start !== undefined) lastInput.start = start
+    for (const key of analog) if (input[key] !== undefined) lastInput[key] = input[key]
     append({ event: 'sample', input: lastInput })
   }
   function mark(event: Exclude<Marker, 'recovery'>) {

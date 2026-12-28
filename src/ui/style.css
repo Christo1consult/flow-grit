@@ -77,12 +77,25 @@ footer { position: absolute; bottom: 30px; left: var(--pad); right: var(--pad); 
 #load.ready { background: var(--accent); color: #101c24; }
 #load.ready span { letter-spacing: .09em; }
 #load.ready i { background: #101c24; }
-#keys { display: flex; gap: clamp(10px,1.5vw,25px); padding: 13px 18px; font-size: 13px; white-space: nowrap; }
+#keys, #gamepad { display: flex; gap: clamp(10px,1.5vw,25px); padding: 13px 18px; font-size: 13px; white-space: nowrap; }
 kbd { border: 1px solid #ffffff66; background: #ffffff13; padding: 4px 6px; display: inline-block; min-width: 23px; border-radius: 5px; font-size: 12px; line-height: 1.1; font-family: inherit; font-weight: 700; margin-right: 3px; text-align: center; }
 #start kbd { border-color: #17273199; font-size: 14px; min-width: 27px; }
 kbd.on { background: var(--accent); color: #101c24; }
+#start-pad kbd { border-radius: 50%; color: var(--accent); background: #132228; }
+#pad-restart, .pad-y { border-radius: 50%; color: #ffdc63; border-color: currentColor; }
+#pad-restart.on { background: #ffdc63; color: #101c24; }
+#pad-steer, #pad-weight { width: 47px; }
+#pad-effort { display: inline-block; min-width: 3em; }
+#pad-front.on, #pad-rear.on {
+  border-color: var(--accent); color: var(--accent);
+  background: linear-gradient(to top, #c4fa3940 var(--pressure), #ffffff13 var(--pressure));
+}
+@media(max-width: 1200px) {
+  #gamepad { font-size: 11px; gap: 10px; padding: 10px; }
+}
 @media(max-width: 1024px) {
   #keys { font-size: 11px; gap: 10px; padding: 10px; }
+  #gamepad { width: 450px; flex-wrap: wrap; justify-content: center; gap: 6px 12px; }
   #speed, #timer { min-width: 95px; }
 }
 @media(max-height: 740px) {
@@ -93,7 +106,7 @@ kbd.on { background: var(--accent); color: #101c24; }
 }
 @media(max-width: 795px), (max-height: 550px) {
   footer { bottom: 14px; }
-  #keys { display: none; }
+  #keys, #gamepad { display: none; }
   #progress { width: 240px; }
   #progress, #tools, header { top: 12px; }
   #toggle { padding: 9px; }
@@ -103,4 +116,5 @@ kbd.on { background: var(--accent); color: #101c24; }
   #speed b { font-size: 32px; }
   #timer b { font-size: 18px; }
   #start { padding: 6px; font-size: 13px; }
+  #start-pad span { display: none; }
 }

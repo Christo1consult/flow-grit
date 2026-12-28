@@ -28,6 +28,23 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
+function inRange(value: unknown, min: number, max: number) {
+  return typeof value === 'number' && value >= min && value <= max
+}
+
+function validControls(input: unknown) {
+  if (!isRecord(input) || !inRange(input.steer, -1, 1) ||
+      !buttons.every(key => typeof input[key] === 'boolean')) return false
+  // Stored keyboard and pointer samples omit the optional gamepad controls.
+  return Object.keys(input).every(key => {
+    if (key === 'start') return typeof input.start === 'boolean'
+    if (key === 'weight') return inRange(input.weight, -1, 1)
+    if (key === 'effort') return inRange(input.effort, 0, 1.25)
+    if (key === 'frontPressure' || key === 'rearPressure') return inRange(input[key], 0, 1)
+    return Object.hasOwn(neutral, key)
+  })
+}
+
 function validRow(row: unknown) {
   if (!isRecord(row)) return false
   const { rideId, seq, tick, ms, meters, seconds, kmh, steerDeg, leanDeg, slipDeg, resets, event, ...extra } = row
@@ -41,11 +58,7 @@ function validRow(row: unknown) {
     return fields.length === 1 && fields[0] === 'code' && rideKeys.some(code => code === extra.code)
   }
   if (event === 'sample') {
-    const { input } = extra
-    return fields.length === 1 && fields[0] === 'input' && isRecord(input) &&
-      Object.keys(input).length === buttons.length + 1 &&
-      typeof input.steer === 'number' && input.steer >= -1 && input.steer <= 1 &&
-      buttons.every(key => typeof input[key] === 'boolean')
+    return fields.length === 1 && fields[0] === 'input' && validControls(extra.input)
   }
   return fields.length === 0 && typeof event === 'string' && markers.includes(event)
 }

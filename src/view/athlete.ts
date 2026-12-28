@@ -1071,11 +1071,12 @@ export function athlete(parent: T.Group, deposit: T.IUniform<number>) {
     const hip = pelvis.position.copy(saddle)
     hip.x += stroke * 0.047 - 0.42 * shift - (0.052 + 0.05 * outside) * tilt
     hip.y += Math.max(0.121, 0.207 + extend - 0.051 * p.tuck - 0.061 * pump - 0.036 * load - 0.025 * cadence)
-    hip.z += 0.60 * level - 0.052 + p.tuck * 0.065 + 0.102 * p.braking + pump * 0.057
+    hip.z += 0.60 * level - 0.052 + p.tuck * 0.065 + 0.102 * p.braking + pump * 0.057 - 0.10 * p.weight
     pelvis.rotation.set(0.58 * level - 0.28 - fold * 0.5, -turn * 0.15, tilt * 0.09 + shift * 0.42 + stroke * 0.14)
     torso.position.copy(hip).y += 0.021
     const backRoll = shift * 0.68 + tilt * (0.26 + 0.18 * outside) + stroke * 0.07
-    torso.rotation.set(level - 0.73 - fold, -turn * 0.31, backRoll, 'ZXY')
+    // Keep the bars in reach as the hips slide behind the saddle.
+    torso.rotation.set(level - 0.73 - fold + 0.12 * p.weight, -turn * 0.31, backRoll, 'ZXY')
     const collar = chest(0, 0.495)
     crown.position.set(gaze * 0.053 - tilt * 0.041 - 0.065 * shift, 0.168 - 0.055 * fold, -0.116 - 0.074 * fold).add(collar)
     crown.rotation.set(0.82 * level - 0.12 - p.pitch * 0.43 - fold * 0.12, -gaze * 0.78, tilt - horizon, 'ZXY')

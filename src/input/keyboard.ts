@@ -1,5 +1,13 @@
 export const neutral = { steer: 0, pedal: false, brake: false, rearBrake: false, load: false, release: false, reset: false }
-export type Input = typeof neutral
+// Analog controls are optional. Digital pedaling requests normal effort and
+// the existing brake buttons still apply full pressure to their wheels.
+export type Input = typeof neutral & {
+  start?: boolean
+  weight?: number // -1 back to 1 forward
+  effort?: number // 1 = W, 1.25 = sprint
+  frontPressure?: number
+  rearPressure?: number
+}
 export const rideKeys = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ShiftLeft', 'ShiftRight', 'Space', 'KeyR'] as const
 export type RideKey = typeof rideKeys[number]
 const isRideKey = (code: string): code is RideKey => rideKeys.some(key => key === code)

@@ -10,7 +10,7 @@ The [first Sierra visual trial](PLAYTEST_18.md) brings scenery work forward to t
 | 0.2 | Carving | Carry speed across linked bends and choose a line through the bank |
 | 0.3 | Chase camera | See exits and landings at speed with a wide, adjustable FPV view and controlled motion blur |
 | 0.4 | Terrain | Pump a roller, scrub the lip and pop the same tabletop on demand |
-| 0.5 | Pointer trials | Compare A, B and C on mouse and trackpad against keyboard |
+| 0.5 | Desktop controls | Compare pointer modes against keyboard and ride the course with an Xbox-style controller |
 | 0.6 | Race and flow | Record independent bests, survive minor mistakes, recover automatically after a brief ragdoll |
 | 0.7 | Park | Complete two distinct parallel routes in about two minutes each with no cross-course shortcuts |
 | 0.8 | Sierra environment | Read both trails at speed amid pines, granite and dusty sunlight |
@@ -19,4 +19,4 @@ The [first Sierra visual trial](PLAYTEST_18.md) brings scenery work forward to t
 
 ## Later
 
-Xbox-style controller depth, freeride, additional bikes, tricks, generated terrain, ghosts, online leaderboards, mobile support and replays remain outside the demo. Revisit priorities after riders try both trails.
+Freeride, additional bikes, tricks, generated terrain, ghosts, online leaderboards, mobile support and replays remain outside the demo. Revisit priorities after riders try both trails.

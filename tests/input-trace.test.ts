@@ -116,6 +116,27 @@ test('pointer-only rollout and analog changes replay at 60 Hz without key events
   assert.equal(replay.bike.steerAngle, run.bike.steerAngle)
 })
 
+test('controller start and changes to each analog control survive batching at full precision', () => {
+  const { tick, rows, trace } = capture()
+  const pedal = { ...neutral, pedal: true, effort: 1 / 3 }
+  const braking = { ...neutral, frontPressure: 1 / 7, rearPressure: 2 / 3 }
+  const inputs = [
+    { ...neutral, start: true }, neutral, pedal, { ...pedal, effort: 1.25 },
+    braking, { ...braking, rearPressure: 1 }, braking, { ...braking, frontPressure: 0.75 },
+    ...Array.from({ length: 64 }, (_, i) => ({ ...braking, steer: -2 / 7, weight: Math.sin(i / 7) })),
+    neutral,
+  ]
+  for (const input of inputs) {
+    const pad = { ...input, id: 'controller', axes: [0, 0] }
+    tick(pad)
+    tick(pad)
+  }
+  trace.mark('pause')
+  const samples = rows.filter(row => row.event === 'sample')
+  assert.deepEqual(samples.map(row => row.tick), inputs.map((_, i) => 2 * i + 1))
+  assert.deepEqual(samples.map(row => row.input), inputs)
+})
+
 test('a held pedal key keeps analog turns and a between-tick tap in the same trace', () => {
   const { keys, tick, rows, trace } = capture()
   keys.down('KeyW', false)

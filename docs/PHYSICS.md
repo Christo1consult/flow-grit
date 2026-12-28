@@ -1,5 +1,13 @@
 # Bike and camera tuning
 
+## Xbox controller experiment · 28 December 2026
+
+**Weight transfer.** Moving the left stick forward shifts load to the fork. Pulling back loads the rear shock. Full travel from center takes about 0.16 s and moves the rider's hips 10 cm. The shift adds up to 20% of one axle's normal share of the load to one spring and takes the same amount off the other. The springs redistribute tire grip as they settle. Rigid presets apply the shift directly to the tires. Automatic balance and airborne pitch control stay active.
+
+**Brakes.** LT and RT request independent fractions of the front and rear brake force. Each tire spends its own grip on braking and cornering. Either trigger cuts pedal power and pump gain. Full RT matches Shift, and both triggers fully squeezed match S.
+
+**Pedaling.** Forward right-stick travel increases drive and crank speed. Normal effort matches W. Full forward requests 1.25 times normal effort, with the same tuck limit. A pump, a deep carve or losing rear contact still interrupts pedaling. These values are experimental. See [matched simulation checks](../tests/gamepad-bike.test.ts).
+
 ## Carve 11 jump experiment · 26 December 2026
 
 The two jumps marked by orange posts share a 5 m release window. A grounded Space release in that window stores the current compression before it unwinds. The rider starts to extend immediately. Applying the whole impulse at an early release could put the wheels back on the rising ramp. Instead, apply it once at separation or when the front reaches the lip on a slow roll. Pressing again, leaving the window, canceling input or replacing the bike clears the pending release.

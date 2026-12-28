@@ -6,7 +6,7 @@
 |---|---|---|
 | D01 | Flow/Grit, slightly amplified arcade downhill | Preserve believable wheels, suspension and momentum. Forgive small mistakes. |
 | D02 | Terrain-assisted carving with progressive lean and momentum | Bank angle and entry speed matter. Players still choose the line. |
-| D03 | Hold W to pedal, release to coast. Weight shifts remain automatic. | The original six keys suffice. Shift adds an optional rear brake. S brakes both wheels and takes priority. |
+| D03 | Hold W to pedal, release to coast. Keyboard weight shifts remain automatic. | The original six keys suffice. Shift adds an optional rear brake. S brakes both wheels and takes priority. |
 | D04 | Two parallel blue and black trails, separate timed runs | One race mode. Each trail takes about two minutes. Unrestricted freeride comes later. |
 | D05 | Flow score alongside time | Subtle meter, occasional callouts. Time remains the race result. |
 | D06 | Moderate crash forgiveness | Brief ragdoll and automatic recovery for major impacts. |
@@ -16,8 +16,11 @@
 | D10 | Sierra Nevada setting | Bring the forest, granite, light and valley into the short course now. Paid sound remains deferred. |
 | D11 | Faster runs, exploration and riding pleasure | Reward alternate lines within each course. No progression grind required. |
 | D12 | Aim for near-photorealistic visuals with arcade handling | Keep speed and controlled rear slides readable. Start with the rig, rider movement and dirt under the tires. |
+| D13 | Xbox-style controls. Left stick steers and shifts weight. Hold its click to compress. Push the right stick forward to pedal and fully forward to sprint. | Split braking across the triggers. A starts at the top and Y restarts. Keep automatic balance and the desktop controls. |
 
 ## Working proposals
+
+**28 December 2026 · Controller trial.** The owner requested controller support now. D13 supersedes the earlier deferral and extends D03 with optional weight transfer on the left stick. Try LT for the front brake and RT for the rear. Y resets to the ready position. Stick and trigger dead zones, sprint effort and rider movement are [experiments](CONTROLS.md#xbox-style-controller).
 
 **28 December 2026 · Full branches.** The rider wants detailed branches throughout the approach. Retire the separate distance limits for branch tiers, folded sprays and individual needles. Keep the whole-tree horizon and the 45 FPS floor on the target Mac. Test visibility against trunks and both halves of the wide lens to save rendering time. Filtering, visibility optimizations and the response of an idle preview remain experimental. Preserve the course, ground cover, handling, resolution and riding camera. See [Playtest 24](PLAYTEST_24.md).
 
@@ -77,6 +80,6 @@ Use one playful downhill bike and a short test track first. Use R for a full res
 
 ## Open choices
 
-Park and trail names, final handling values, camera parameters, flow weights, checkpoint spacing, controller mapping, additional bikes and the balance between handcrafted and generated terrain remain open. A larger connected park with generated surroundings is a candidate. No backend, asset purchase or hosting commitment has been made.
+Park and trail names, final handling values, camera parameters, flow weights, checkpoint spacing, additional bikes and the balance between handcrafted and generated terrain remain open. A larger connected park with generated surroundings is a candidate. No backend, asset purchase or hosting commitment has been made.
 
 When revising a decision, record the date, the ride or observation that motivated it, and which previous entry it supersedes.

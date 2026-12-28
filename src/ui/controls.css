@@ -83,11 +83,12 @@ body { overscroll-behavior: none; }
 .signals span { flex: 1; padding: 7px 0; border-radius: 5px; text-align: center; background: #21333b; }
 .signals span.lit { background: var(--accent); color: #12222b; }
 #bindings { margin: 12px 0 0; }
-#bindings > div { display: grid; grid-template-columns: 30% 1fr; align-items: center; gap: 6px; padding: 8px 0; line-height: 1.35; }
-#bindings strong { color: #cff676; font-size: 12px; }
-#bindings span { font-weight: 500; }
+.bindings > div { display: grid; grid-template-columns: 30% 1fr; align-items: center; gap: 6px; padding: 8px 0; line-height: 1.35; }
+.bindings strong { color: #cff676; font-size: 12px; }
+.bindings span { font-weight: 500; }
 #advanced { border-block: 1px solid #ffffff1f; margin-top: 8px; }
-#advanced summary { padding: 13px 0; cursor: pointer; }
+#controller-guide { border-bottom: 1px solid #ffffff1f; }
+#controls summary { padding: 13px 0; cursor: pointer; }
 #advanced label { display: flex; justify-content: space-between; margin: 9px 0 14px; flex-wrap: wrap; align-items: center; }
 #advanced input { accent-color: var(--accent); margin: 0; }
 #advanced input[type=range] { width: 100%; margin-top: 4px; cursor: ew-resize; }
@@ -104,7 +105,7 @@ body { overscroll-behavior: none; }
   #devices, #mode-hint { margin-block: 8px; }
   #control-pad img { height: 82px; }
   #bindings, #control-status { margin-top: 7px; }
-  #bindings > div { padding: 5px 0; }
+  .bindings > div { padding: 5px 0; }
 }
 @media (max-width: 1024px), (max-height: 550px) {
   #toggle, #control-open { padding: 10px; }

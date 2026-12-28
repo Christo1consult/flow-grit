@@ -1,5 +1,5 @@
 # Flow/Grit
-**Desktop browser downhill racing · Milestone 0.5 · Full branches · 28 December 2026**
+**Desktop browser downhill racing · Milestone 0.5 · Xbox controller · 28 December 2026**
 
 A good run feels like one continuous movement. Pedal down the straight, ease off before the berm, link the next turn, pump the rollers and stay low over the tabletop to beat your time.
 
@@ -12,6 +12,20 @@ From the project root run `npm ci` and then `npm run dev`. Open the printed loop
 The [full branch trial](docs/PLAYTEST_24.md) keeps each tree's detailed branches and needles visible as you approach. Watch the fir beside the gap at 350 m. The 5 m lime release zones still mark both jumps. Compare the earlier [forest and ground cover](docs/PLAYTEST_23.md), [branch detail](docs/PLAYTEST_22.md), [deep grove](docs/PLAYTEST_21.md), [redwood grove](docs/PLAYTEST_20.md), [Sierra trial](docs/PLAYTEST_18.md) and [motion checks](docs/PLAYTEST_19.md).
 
 The [Flow/Grit Evolution film notes](docs/PLAYTEST_24.md#film) describe how one 32-second descent was filmed across five stages of the game. The video export stays local.
+
+### Xbox-style controller
+
+Connect the controller, focus the game and press **A** to start. The on-screen hints switch automatically when the browser detects a standard gamepad. The bindings are also in **Tuning → Controls → Xbox controller**. All pointer modes and **Keys** support the controller.
+
+| Control | Action |
+|---|---|
+| Left stick | Steer left or right. Push forward to load the front wheel or pull back to load the rear. |
+| Left stick click | Hold to compress. Release on green to pop, or stay compressed through takeoff to scrub. |
+| Right stick | Push forward to pedal, all the way to sprint. Center to coast. |
+| LT / RT | Squeeze the front / rear brake independently. Either brake cuts power. |
+| Y | Return to the top and clear the clock. Press A to ride again. |
+
+After a pause or tab switch, center both sticks and release the buttons and triggers. See [controller behavior and experimental values](docs/CONTROLS.md#xbox-style-controller) and [ride checks](docs/PLAYTEST_25.md).
 
 ### Mac trackpad
 
@@ -77,7 +91,7 @@ Run `npm run feedback` to see the latest favorite and 12 recent events. The Git-
 
 ### Debug steering on a test ride
 
-Local development rides log W, A, S, D, either Shift, Space and R automatically. They also record changes to the applied controls, including partial steering from a mouse or trackpad. The log excludes cursor coordinates and gestures in the practice area. **Tuning** shows **Ride controls logged locally**. Ride until the issue appears, then press R or pause to save the last batch immediately.
+Local development rides log W, A, S, D, either Shift, Space and R automatically. They also record changes to applied steering, weight, pedal effort, brake pressure and compression. The log excludes device identifiers, cursor coordinates and gestures in the practice area. **Tuning** shows **Ride controls logged locally**. Ride until the issue appears, then restart or pause to save the last batch immediately.
 
 - Run `npm run inputs` for the latest recorded controls. Use `npm run inputs -- <rideId>` with an ID from `npm run feedback` to inspect another ride.
 - **↓** and **↑** show individual presses and releases. **→** shows the controls the simulation received on the next 60 Hz tick. A tap marked **between ticks** can leave steering unchanged. **center (A+D)** means both directions were held.
@@ -94,7 +108,7 @@ The separate `.playtest/inputs.jsonl` stays local and outside Git. Only game con
 | `npm run build` | Vite production bundle in `dist/` |
 | `npm run test:browser` | Playwright starts a separate loopback server and uses installed Chrome for a real-time ride, focus, tuning, result, reset and console checks |
 | `RETINA=1 npm run test:browser` | Repeat at device scale 2 with a 2160 × 1350 drawing buffer in a 1440 × 900 window. Both runs report average FPS, fewest frames in a rolling second, 95th percentile, 99th percentile, longest interval and intervals over 25 ms. |
-| `npm run test:controls` | Isolated Chrome checks for the practice area, pointer modes, keyboard priority, profile saves, Escape, pause and unlocked fallback |
+| `npm run test:controls` | Isolated Chrome checks for desktop controls and a full simulated gamepad ride, including analog input, focus loss, disconnect and restart |
 | `npm run test:scenery` | Build and ride the production scene in Chrome with WebGL context restoration, simulated single-sample rendering, three missing maps and a full set of corrupt maps |
 
 Use `HEADED=1 npm run test:browser` to watch Chrome. Set `LINE=high` or `LINE=low` to try each bank line and `SNAPSHOTS=1` for track captures in ignored `test-results/`. For performance comparisons run one browser at a time with snapshots off. Browser runs use keyboard events timed from the displayed clock. The tick-accurate reference is in [tests/ride.ts](tests/ride.ts).

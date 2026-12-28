@@ -55,7 +55,10 @@
     <footer>
       <div id="speed"><b id="kmh">0</b> <span>km/h</span><div><i></i></div></div>
       <div id="hints">
-        <div id="start" hidden>Hold <kbd>W</kbd> to pedal <span></span></div>
+        <div id="start" hidden>
+          <div id="start-desktop">Hold <kbd>W</kbd> to pedal <span></span></div>
+          <div id="start-pad" hidden>Press <kbd>A</kbd> to start <span>Push RS fully forward to sprint</span></div>
+        </div>
         <div id="input-feedback">
           <div id="axis" class="glass" hidden><span></span><div><i></i></div><b>Esc</b></div>
           <div id="load" hidden><span>Preload</span><div><i></i></div></div>
@@ -67,6 +70,15 @@
           <span><kbd id="Shift">Shift</kbd> Rear brake</span>
           <span><kbd id="Space">Space</kbd> <span id="spaceLabel">Pump / Pop</span></span>
           <span><kbd id="KeyR">R</kbd> Restart</span>
+        </div>
+        <div id="gamepad" class="glass" hidden>
+          <span><kbd id="pad-steer">LS ↔</kbd> Steer</span>
+          <span><kbd id="pad-weight">LS ↕</kbd> Weight</span>
+          <span><kbd id="pad-pump">LS click</kbd> <span id="pad-pump-label">Pump / Pop</span></span>
+          <span><kbd id="pad-pedal">RS ↑</kbd> <span id="pad-effort">Pedal</span></span>
+          <span><kbd id="pad-front">LT</kbd> Front brake</span>
+          <span><kbd id="pad-rear">RT</kbd> Rear brake</span>
+          <span><kbd id="pad-restart">Y</kbd> Restart</span>
         </div>
       </div>
       <div id="timer"><p><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14V9m-3-7h6m-3 0v4m6 2 2-2"/></svg> Run time</p><b id="time">00:00.00</b></div>

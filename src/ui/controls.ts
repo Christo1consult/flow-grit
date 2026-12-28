@@ -55,7 +55,7 @@ export function controlPanel(c: Controls, changed: () => void) {
       <img alt="" src="${bars}" draggable="false">
       <div class="signals">${actionsList.map(k => `<span id="signal-${k}">${actions[k]}</span>`).join('')}</div>
     </div>
-    <div id="bindings"></div>
+    <div id="bindings" class="bindings"></div>
     <details id="advanced">
       <summary>Fine-tune controls</summary>
       ${fields.map(key => {
@@ -65,6 +65,16 @@ export function controlPanel(c: Controls, changed: () => void) {
       <label>Invert vertical movement<input type="checkbox" id="ctrl-invertY"></label>
       <label>Natural scrolling<input type="checkbox" id="ctrl-natural"></label>
       <button id="reset-controls">Reset this device</button>
+    </details>
+    <details id="controller-guide">
+      <summary>Xbox controller</summary>
+      <div class="bindings">
+        <div><strong>A / Y</strong><span>Start / return to the top</span></div>
+        <div><strong>Left stick</strong><span>Steer and shift weight forward or back</span></div>
+        <div><strong>Stick click</strong><span>Hold the left stick in to pump. Release on green to pop.</span></div>
+        <div><strong>Right stick</strong><span>Push forward to pedal, all the way to sprint</span></div>
+        <div><strong>LT / RT</strong><span>Front / rear brake</span></div>
+      </div>
     </details>
     <p id="control-status" role="status"></p>`
 
@@ -112,7 +122,7 @@ export function controlPanel(c: Controls, changed: () => void) {
     const keys = c.mode === 'keyboard', mouse = c.device === 'mouse'
     open.innerHTML = icon(keys ? 'keyboard' : c.device) + labels[c.mode]
     open.setAttribute('aria-label', 'Controls · ' + labels[c.mode])
-    get('start').querySelector('span')!.textContent = keys ? '' : mouse ? 'or click the trail' :
+    get('start-desktop').querySelector('span')!.textContent = keys ? '' : mouse ? 'or click the trail' :
       'or click the trail, then slide ' + (c.trackpad.invertY ? '↓' : '↑')
     for (const button of controls.querySelectorAll<HTMLButtonElement>('button[data-mode],button[data-device]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === c.mode || button.dataset.device === c.device))
@@ -156,7 +166,8 @@ export function controlPanel(c: Controls, changed: () => void) {
     open.classList.toggle('active', pointer.engaged)
     if (pointer.engaged) {
       marker.style.left = 50 + input.steer * 50 + '%'
-      const action = input.brake ? 'Brake' : input.rearBrake ? 'Skid' : input.load ? 'Pump' : input.pedal ? 'Pedal' : 'Coast'
+      const action = input.brake || input.frontPressure || input.rearPressure ? 'Brake' :
+        input.rearBrake ? 'Skid' : input.load ? 'Pump' : input.pedal ? 'Pedal' : 'Coast'
       const capture = pointer.locked ? 'Esc · Unlock' : 'Esc · Exit'
       if (axisText.textContent !== action) axisText.textContent = action
       if (exit.textContent !== capture) exit.textContent = capture

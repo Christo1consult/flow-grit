@@ -78,7 +78,9 @@ For motion blur the shader checks two points in each direction along the project
 
 ## Local tuning feedback
 
-The desktop controller reads pointer displacement, clicks and trackpad scroll. Motion filters advance on physics ticks. The practice area owns a separate controller and clock. Only the ride controller and keyboard feed the simulation. Mouse and trackpad profiles live under `flow-grit.controls.v1` in browser storage, independent of playtest settings.
+The desktop controller reads pointer displacement, clicks and trackpad scroll. Motion filters advance on physics ticks. The practice area owns a separate controller and clock. Mouse and trackpad profiles live under `flow-grit.controls.v1` in browser storage, independent of playtest settings.
+
+`src/input/gamepad.ts` polls the first standard gamepad on each active physics tick. It merges the controller with keyboard and pointer input before the simulation step. Only the adapter reads device axes and buttons. The simulation receives an optional start edge, signed weight shift, pedal effort and separate brake pressures alongside the desktop controls. Local traces record these effective values without controller identifiers.
 
 The development client stores overrides in browser storage. The same slider bounds validate restored settings and incoming log entries. The loopback preview accepts same-origin JSON with fixed log paths. The 4 KiB summary endpoint stores settings and ride measurements for start, restart, finish, tuning and favorite events in `.playtest/feedback.jsonl`. Browser tests supply a temporary directory. Production omits the logging client and server.
 

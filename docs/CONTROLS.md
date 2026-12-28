@@ -1,5 +1,22 @@
 # Controls and pointer trials
 
+## Xbox-style controller
+
+Focus the game and press **A** to start rolling. The clock starts at the gate. **Y** returns to the ready position during a ride or after the finish. Stick movement, a held click and trigger pressure cannot start a run on their own. Keyboard and pointer starts still work.
+
+| Control | Rider action |
+|---|---|
+| Left stick ↔ | Steer progressively. Release to straighten. |
+| Left stick ↕ | Push forward to weight the front or pull back to weight the rear. Center for automatic balance. |
+| Left stick click | Hold to compress. Release in the last 5 m before a marked jump lip to pop. Hold through the lip to scrub. |
+| Right stick ↑ | Increase pedal effort, then sprint at full forward travel. Center or pull back to coast. |
+| LT | Apply the front brake. |
+| RT | Apply the rear brake. Squeeze harder to break traction. |
+
+The on-screen hints show direction, pedal or sprint, compression and both brake pressures. A or D on the keyboard overrides stick steering, including A+D for straight ahead. Moving the left stick sideways overrides pointer steering. Either trigger cuts drive and pump gain. A shared pump releases when the last click or Space is up. Disconnecting while compressed discards the controller hold without sending a release. After a pause or focus change, return the controls to neutral before riding again.
+
+**Experiment, 28 December 2026.** Each stick axis ignores the first 12% of travel. The right stick reaches W effort at 80% forward and requests 125% at 90% or more. Each trigger ignores the first 4% and scales the remaining travel to full pressure. The first connected pad with the browser's standard mapping supplies input. The keyboard and pointer remain available if gamepad access is unavailable. See [bike response](PHYSICS.md#xbox-controller-experiment--28-december-2026).
+
 ## Keyboard baseline
 
 | Key | Rider intent | Release |
@@ -56,5 +73,3 @@ Under **Fine-tune controls**, adjust sensitivity, smoothing, dead zone, recenter
 ## Comparison method
 
 Run keyboard as a reference. Give each candidate one practice lap and three measured laps. Use A/B/C on one device and C/B/A on the other, then rotate order on a repeat session. Record device, median clean time, missed turns, accidental actions, hand repositioning and comfort. Use ten consecutive turns as the endurance check. Prefer the scheme that keeps riders in rhythm, even if another produces one faster lap.
-
-Controller support is deferred. Reserve room for independent bike and rider input, analog braking and optional trick control. No binding is committed.
