@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chase Camera"
+  short_description: "Check exits, horizons and landings at riding speed"
+  default_prompt: "Use $chase-camera to check whether I can see the next landing before takeoff on each line."

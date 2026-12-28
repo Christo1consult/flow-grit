@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trail Design"
+  short_description: "Shape berms, rollers and landings for rideable lines"
+  default_prompt: "Use $trail-design to check the rhythm and line choices on the current descent."

@@ -1,0 +1,112 @@
+body { overscroll-behavior: none; }
+#tools {
+  --top: 26px;
+  --inset: var(--pad);
+  top: var(--top); right: var(--inset); pointer-events: none;
+}
+#panel, .tool-buttons { pointer-events: auto; }
+.tool-buttons { display: flex; gap: 8px; }
+#control-open {
+  display: flex; gap: 8px; align-items: center;
+  padding: 0 14px; font: inherit; cursor: pointer; color: white;
+}
+#control-open svg, #controls svg { stroke-width: 1.75; stroke-linejoin: round; }
+#control-open svg, #control-open:hover, #control-open[aria-expanded=true] { color: var(--accent); }
+#control-open.active { box-shadow: inset 0 -2px var(--accent); }
+#input-feedback { display: flex; align-items: center; gap: 8px; }
+#input-feedback:has(#axis[hidden] + #load[hidden]) { display: none; }
+#axis:not([hidden]) + #load { padding: 5px 8px; }
+#axis:not([hidden]) + #load span { font-size: 10px; }
+#axis {
+  display: flex; align-items: center; padding: 9px 13px; gap: 12px;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+#axis span { min-width: 42px; color: var(--accent); }
+#axis b { color: #b8c9d0; font-size: 10px; }
+#axis div { position: relative; width: 125px; height: 3px; background: #80919a; border-radius: 2px; }
+#axis div::before, #axis i { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); content: ''; }
+#axis div::before { width: 2px; height: 11px; background: #fff; }
+#axis i { width: 9px; height: 9px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px #17242b; }
+#panel {
+  width: min(364px, 100vw - 2 * var(--inset)); padding: 0;
+  max-height: calc(100dvh - var(--top) - 72px);
+  background: #12222bfa; box-shadow: 0 14px 44px #0614204a;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #556970 transparent;
+}
+#setup { padding: 12px; }
+#setup .tuneActions { top: 42px; background: #12222b; }
+#sliders > .lil-gui { width: 100% !important; }
+.tune-tabs, #devices, .modes, .signals { display: flex; }
+.tune-tabs { position: sticky; top: 0; z-index: 4; background: #0e1d26; }
+.tune-tabs button, #controls button {
+  flex: 1; border: 0; font: inherit; background: none; color: #bdcdd3; cursor: pointer;
+}
+.tune-tabs button { height: 42px; font-size: 13px; border-bottom: 1px solid #ffffff1a; }
+.tune-tabs button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -2px; }
+#controls { padding: 16px; font-size: 13px; }
+#controls button:hover, .tune-tabs button:hover { color: white; background: #ffffff14; }
+.modes { gap: 6px; }
+#controls .modes button {
+  background: #263b45; display: grid; place-items: center;
+  padding: 10px 0 8px; gap: 6px; border-radius: 9px; font-size: 12px;
+}
+#controls .modes button[aria-pressed=true] { background: var(--accent); color: #112129; }
+#controls .modes button:hover { filter: brightness(1.17); }
+.modes svg { width: 22px; height: 22px; }
+#devices { margin: 14px 0 10px; background: #09171d; border-radius: 8px; padding: 3px; }
+#controls #devices button {
+  font-size: 12px; height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px;
+}
+#controls #devices button[aria-pressed=true] { color: white; background: #324751; box-shadow: inset 0 0 0 1px #ffffff0c; }
+#devices svg { width: 16px; }
+#mode-hint { margin: 12px 0; color: #dce7e9; line-height: 1.45; font-weight: 500; text-wrap: pretty; }
+#control-pad {
+  position: relative; overflow: hidden; border-radius: 12px; border: 1px dashed #54717b;
+  background: radial-gradient(ellipse at center, #2a60596b, transparent 80%),
+    radial-gradient(#a0dacf25 .9px, transparent 1px) center / 14px 14px #09191f;
+  cursor: crosshair; padding: 12px;
+}
+#control-pad.engaged { border-color: var(--accent); border-style: solid; }
+#control-pad > * { pointer-events: none; }
+.pad-header, .signals {
+  text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: #a4b9bf;
+  display: flex; justify-content: space-between; font-size: 10px;
+}
+.pad-header span::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; margin-right: 6px; vertical-align: 1px;
+}
+.engaged .pad-header, .pad-header b { color: var(--accent); }
+.pad-header b { font: 700 12px/1 ui-monospace, monospace; }
+#control-pad img { width: 100%; height: 103px; display: block; object-fit: contain; }
+.signals { gap: 5px; }
+.signals span { flex: 1; padding: 7px 0; border-radius: 5px; text-align: center; background: #21333b; }
+.signals span.lit { background: var(--accent); color: #12222b; }
+#bindings { margin: 12px 0 0; }
+#bindings > div { display: grid; grid-template-columns: 30% 1fr; align-items: center; gap: 6px; padding: 8px 0; line-height: 1.35; }
+#bindings strong { color: #cff676; font-size: 12px; }
+#bindings span { font-weight: 500; }
+#advanced { border-block: 1px solid #ffffff1f; margin-top: 8px; }
+#advanced summary { padding: 13px 0; cursor: pointer; }
+#advanced label { display: flex; justify-content: space-between; margin: 9px 0 14px; flex-wrap: wrap; align-items: center; }
+#advanced input { accent-color: var(--accent); margin: 0; }
+#advanced input[type=range] { width: 100%; margin-top: 4px; cursor: ew-resize; }
+#advanced input[type=checkbox] { width: 18px; height: 18px; }
+#advanced output { color: var(--accent); font-variant-numeric: tabular-nums; }
+#advanced button { font-size: 12px; padding: 9px; background: #2d424c; color: white; border-radius: 7px; width: 100%; margin-bottom: 12px; }
+#control-status { font-size: 11px; font-weight: 500; color: #a5b8c0; text-align: center; margin-top: 14px; }
+@media (max-width: 1024px), (max-height: 740px) {
+  #tools { --top: 12px; }
+}
+@media (max-height: 795px) {
+  #controls { padding: 12px; }
+  #controls .modes button { padding: 7px 0; gap: 4px; }
+  #devices, #mode-hint { margin-block: 8px; }
+  #control-pad img { height: 82px; }
+  #bindings, #control-status { margin-top: 7px; }
+  #bindings > div { padding: 5px 0; }
+}
+@media (max-width: 1024px), (max-height: 550px) {
+  #toggle, #control-open { padding: 10px; }
+  #toggle span { display: none; }
+}

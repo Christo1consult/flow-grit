@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow/Grit · Test Track</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101c21'/%3E%3Cpath d='M4 26 13 6h6l-9 20zm10 0 9-20h6l-9 20z' fill='%23c4fa39'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/ui/style.css">
+</head>
+<body>
+  <canvas id="ride" aria-label="Flow/Grit downhill test track"></canvas>
+  <main>
+    <header>
+      <h1>Flow<span>/</span>Grit</h1>
+      <p>TEST TRACK &nbsp; / &nbsp; 0.5</p>
+    </header>
+    <section id="progress" class="glass">
+      <div class="row"><strong id="section">Opening sweep</strong><span><b id="meters">0</b> / <span id="distance"></span></span></div>
+      <div id="segments"></div>
+    </section>
+    <aside id="tools">
+      <div class="tool-buttons">
+        <button id="control-open" class="glass" aria-expanded="false" aria-controls="panel" title="Controls"></button>
+        <button id="toggle" class="glass" aria-expanded="false" aria-controls="panel" aria-label="Tuning">
+          <svg viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 18h3m4 0h11M3 12h12m4 0h2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+          <span>Tuning</span>
+        </button>
+      </div>
+      <div id="panel" hidden>
+        <div class="tune-tabs">
+          <button id="setup-tab" aria-controls="setup" aria-pressed="true">Ride setup</button>
+          <button id="control-tab" aria-controls="controls" aria-pressed="false">Controls</button>
+        </div>
+        <div id="setup">
+          <div class="tuneActions">
+            <button type="button" id="pause">Pause</button>
+            <button type="button" id="favorite" hidden>Mark favorite</button>
+            <span id="saveStatus" role="status" hidden>Local autosave on</span>
+            <span id="inputStatus" role="status" hidden></span>
+          </div>
+          <div id="stats"></div>
+          <div id="sliders"></div>
+        </div>
+        <div id="controls" hidden></div>
+      </div>
+    </aside>
+    <section id="notice" class="glass" role="status">Preparing track…</section>
+    <section id="result" class="glass" hidden>
+      <p id="courseStats"></p>
+      <h2>Finished</h2>
+      <strong id="finalTime"></strong>
+      <p id="finalSpeed"></p>
+      <span><kbd>R</kbd> Ride again</span>
+    </section>
+    <footer>
+      <div id="speed"><b id="kmh">0</b> <span>km/h</span><div><i></i></div></div>
+      <div id="hints">
+        <div id="start" hidden>Hold <kbd>W</kbd> to pedal <span></span></div>
+        <div id="input-feedback">
+          <div id="axis" class="glass" hidden><span></span><div><i></i></div><b>Esc</b></div>
+          <div id="load" hidden><span>Preload</span><div><i></i></div></div>
+        </div>
+        <div id="keys" class="glass">
+          <span><kbd id="KeyA">A</kbd><kbd id="KeyD">D</kbd> Steer</span>
+          <span><kbd id="KeyW">W</kbd> Pedal</span>
+          <span><kbd id="KeyS">S</kbd> Brake</span>
+          <span><kbd id="Shift">Shift</kbd> Rear brake</span>
+          <span><kbd id="Space">Space</kbd> <span id="spaceLabel">Pump / Pop</span></span>
+          <span><kbd id="KeyR">R</kbd> Restart</span>
+        </div>
+      </div>
+      <div id="timer"><p><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14V9m-3-7h6m-3 0v4m6 2 2-2"/></svg> Run time</p><b id="time">00:00.00</b></div>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

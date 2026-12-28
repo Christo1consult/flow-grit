@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Playtest"
+  short_description: "Compare scripted rides and review the playable build"
+  default_prompt: "Use $game-playtest to check all three lines and flag the highest-priority issue for my next ride."

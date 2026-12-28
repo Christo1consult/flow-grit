@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Performance"
+  short_description: "Profile frame pacing and rendering on the descent"
+  default_prompt: "Use $threejs-performance to measure frame pacing and isolate the most expensive part of the ride."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bike Handling"
+  short_description: "Compare lean, grip, braking and pump response"
+  default_prompt: "Use $bike-handling to diagnose my last ride and suggest one handling experiment."
